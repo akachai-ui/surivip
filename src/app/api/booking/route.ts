@@ -102,7 +102,6 @@ export async function POST(request: Request) {
               weight: "bold",
               color: "#d4af37",
               size: "xs",
-              letterSpacing: "2px",
             },
             {
               type: "text",
@@ -296,7 +295,7 @@ export async function POST(request: Request) {
                   },
                   {
                     type: "button",
-                    style: "secondary",
+                    style: "primary",
                     color: "#25D366",
                     action: {
                       type: "uri",

@@ -473,58 +473,63 @@ export default function BookingForm() {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-8 pt-6 border-t border-gold/20 flex flex-col gap-3.5">
+            <div className="mt-8 pt-6 border-t border-gold/20 flex flex-col gap-3">
               {/* Primary: Confirm Booking (Sends automatic notification to Admin's LINE) */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gold-gradient flex h-14 w-full items-center justify-center gap-2.5 rounded-full text-base font-bold uppercase tracking-wider text-black shadow-xl shadow-gold/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60 cursor-pointer"
+                className="bg-gold-gradient group relative flex h-14 w-full flex-col items-center justify-center rounded-2xl px-4 shadow-xl shadow-gold/20 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
               >
                 {isSubmitting ? (
-                  <>
-                    <svg className="animate-spin h-5 w-5 text-black" viewBox="0 0 24 24" fill="none">
+                  <div className="flex items-center gap-2 text-black font-bold text-sm sm:text-base">
+                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
                     <span>{t("กำลังส่งข้อมูลไปยังแอดมิน...", "Sending to Admin...")}</span>
-                  </>
+                  </div>
                 ) : (
                   <>
-                    <span className="text-lg">✓</span>
-                    <span>{t("ยืนยันการจองรถ (ส่งเข้าไลน์แอดมินทันที)", "Confirm Booking (Instant Notification)")}</span>
+                    <div className="flex items-center gap-2 text-black font-bold text-sm sm:text-base uppercase tracking-wider leading-none">
+                      <span className="text-base sm:text-lg">✓</span>
+                      <span>{t("ยืนยันการจองรถ VIP", "Confirm VIP Booking")}</span>
+                    </div>
+                    <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-black/75 leading-none">
+                      {t("⚡ แจ้งเตือนเข้า LINE แอดมินทันที", "⚡ Instant notification to admin LINE")}
+                    </span>
                   </>
                 )}
               </button>
 
-              {/* Secondary Options: Direct Chat via WhatsApp or LINE */}
-              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+              {/* Secondary Options: Direct Chat via WhatsApp or LINE (Clean 2-Column Grid on Mobile) */}
+              <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={handleSendToWhatsApp}
-                  className="flex-1 flex h-11 items-center justify-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/10 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
+                  className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/10 px-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 active:scale-95"
                 >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current shrink-0" aria-hidden>
                     <path d="M12 2C6.48 2 2 6.48 2 12c0 1.94.55 3.75 1.5 5.29L2.36 21.2a1 1 0 0 0 1.25 1.25l3.91-1.14A9.95 9.95 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2Zm4.83 13.92c-.22.62-1.28 1.18-1.78 1.23-.46.05-.98.07-3.17-.79-2.31-.91-3.8-3.23-3.92-3.39-.12-.16-.94-1.25-.94-2.38 0-1.13.59-1.68.8-1.92.21-.24.46-.3.61-.3.15 0 .31 0 .45.01.14.01.33-.05.51.39.2.48.67 1.63.73 1.75.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.24.25-.1.49.14.24.62 1.02 1.33 1.65.91.81 1.68 1.06 1.92 1.18.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.53-.12.21.08 1.33.63 1.56.74.23.11.38.17.44.27.06.1.06.58-.16 1.2Z" />
                   </svg>
-                  {t("หรือ ทักแชท WhatsApp โดยตรง", "Or Chat via WhatsApp")}
+                  <span className="truncate">{t("ทัก WhatsApp", "WhatsApp")}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleSendToLine}
-                  className="flex-1 flex h-11 items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/5 text-xs sm:text-sm font-semibold text-gold transition hover:bg-gold/15 active:scale-95"
+                  className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-gold/40 bg-gold/5 px-2 text-xs font-semibold text-gold transition hover:bg-gold/15 active:scale-95"
                 >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current shrink-0" aria-hidden>
                     <path d="M21 11.5C21 7.4 16.97 4 12 4S3 7.4 3 11.5c0 3.7 3.2 6.7 7.5 7.4.3.1.7.2.8.5.1.3 0 .7 0 1l-.1.7c0 .2-.2.9.8.5s5.4-3.2 7.4-5.5c1.4-1.5 2.1-3 2.1-4.6Z" />
                   </svg>
-                  {t("หรือ ทักแชท LINE โดยตรง", "Or Chat via LINE")}
+                  <span className="truncate">{t("ทัก LINE", "LINE Chat")}</span>
                 </button>
               </div>
 
-              <p className="mt-2 text-center text-xs text-foreground/50">
+              <p className="mt-1 text-center text-xs text-foreground/50">
                 {t(
-                  "* เมื่อกดยืนยันการจอง ระบบจะส่งการแจ้งเตือนไปยังแอดมินทาง LINE ทันที เจ้าหน้าที่จะตรวจสอบคิวและติดต่อกลับเพื่อยืนยันราคาครับ",
-                  "* Submitting will instantly alert our admin team via LINE. Chauffeur dispatch will contact you shortly to confirm."
+                  "* เจ้าหน้าที่จะตรวจสอบคิวรถและติดต่อกลับเพื่อยืนยันราคาโดยเร็วที่สุดครับ",
+                  "* Our dispatch team will review vehicle availability and contact you shortly."
                 )}
               </p>
             </div>

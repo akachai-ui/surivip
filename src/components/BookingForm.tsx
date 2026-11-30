@@ -88,6 +88,20 @@ export default function BookingForm() {
         if (navigator.clipboard) {
           navigator.clipboard.writeText(generateMessageText());
         }
+        // Reset form inputs after successful submission
+        setFormData({
+          serviceType: serviceOptions[0].en,
+          vehicle: vehicleOptions[0].en,
+          pickup: "",
+          destination: "",
+          date: "",
+          time: "",
+          passengers: 2,
+          luggage: 2,
+          name: "",
+          phone: "",
+          note: "",
+        });
       } else {
         showToast(
           lang === "th"
@@ -100,6 +114,19 @@ export default function BookingForm() {
       // Fallback
       setSubmittedData({ ...formData });
       setIsSuccessModalOpen(true);
+      setFormData({
+        serviceType: serviceOptions[0].en,
+        vehicle: vehicleOptions[0].en,
+        pickup: "",
+        destination: "",
+        date: "",
+        time: "",
+        passengers: 2,
+        luggage: 2,
+        name: "",
+        phone: "",
+        note: "",
+      });
     } finally {
       setIsSubmitting(false);
     }

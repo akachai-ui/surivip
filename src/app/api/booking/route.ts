@@ -1,0 +1,325 @@
+import { NextResponse } from "next/server";
+
+export async function POST(request: Request) {
+  try {
+    const data = await request.json();
+
+    const {
+      serviceType,
+      vehicle,
+      pickup,
+      destination,
+      date,
+      time,
+      passengers,
+      luggage,
+      name,
+      phone,
+      note,
+    } = data;
+
+    // Log booking data to server console
+    console.log("══════════════════════════════════════════════════");
+    console.log("🚗 [NEW SURI VIP BOOKING RECEIVED]");
+    console.log(`• Service:     ${serviceType}`);
+    console.log(`• Vehicle:     ${vehicle}`);
+    console.log(`• Pick-up:     ${pickup}`);
+    console.log(`• Drop-off:    ${destination}`);
+    console.log(`• Date & Time: ${date} at ${time}`);
+    console.log(`• Passengers:  ${passengers} | Luggage: ${luggage}`);
+    console.log(`• Customer:    ${name} (${phone})`);
+    if (note) console.log(`• Note:        ${note}`);
+    console.log("══════════════════════════════════════════════════");
+
+    const channelAccessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+    const targetUserId = process.env.LINE_TARGET_USER_ID;
+
+    // Format phone numbers for direct action links
+    const cleanPhone = (phone || "").replace(/[^0-9+]/g, "");
+    let waPhone = cleanPhone;
+    if (waPhone.startsWith("0")) {
+      waPhone = "66" + waPhone.slice(1);
+    } else if (waPhone.startsWith("+")) {
+      waPhone = waPhone.slice(1);
+    }
+
+    // If LINE credentials are not configured yet, succeed gracefully with note
+    if (!channelAccessToken || !targetUserId) {
+      console.warn(
+        "⚠️ [LINE NOTIFICATION PENDING]: LINE_CHANNEL_ACCESS_TOKEN or LINE_TARGET_USER_ID is not configured in .env.local yet."
+      );
+      return NextResponse.json({
+        success: true,
+        notificationSent: false,
+        message: "Booking received! Please configure LINE credentials in .env.local to receive notifications in LINE.",
+      });
+    }
+
+    // Build Luxury Gold & Black Flex Message
+    const flexMessage = {
+      type: "flex",
+      altText: `🚗 มีการจองรถใหม่จากคุณ ${name || "ลูกค้า"} (${vehicle})`,
+      contents: {
+        type: "bubble",
+        size: "mega",
+        header: {
+          type: "box",
+          layout: "vertical",
+          backgroundColor: "#0d0d0f",
+          paddingAll: "20px",
+          contents: [
+            {
+              type: "text",
+              text: "SURI VIP CHAUFFEUR",
+              weight: "bold",
+              color: "#d4af37",
+              size: "xs",
+              letterSpacing: "2px",
+            },
+            {
+              type: "text",
+              text: "✨ มีคำขอจองรถใหม่!",
+              weight: "bold",
+              color: "#ffffff",
+              size: "xl",
+              margin: "sm",
+            },
+            {
+              type: "separator",
+              color: "#d4af37",
+              margin: "md",
+            },
+          ],
+        },
+        body: {
+          type: "box",
+          layout: "vertical",
+          backgroundColor: "#161619",
+          paddingAll: "20px",
+          spacing: "md",
+          contents: [
+            {
+              type: "box",
+              layout: "vertical",
+              spacing: "xs",
+              contents: [
+                {
+                  type: "text",
+                  text: "🚘 ยานพาหนะที่เลือก",
+                  size: "xs",
+                  color: "#d4af37",
+                  weight: "bold",
+                },
+                {
+                  type: "text",
+                  text: vehicle || "ไม่ได้ระบุ",
+                  size: "md",
+                  color: "#ffffff",
+                  weight: "bold",
+                  wrap: true,
+                },
+              ],
+            },
+            {
+              type: "box",
+              layout: "vertical",
+              spacing: "xs",
+              contents: [
+                {
+                  type: "text",
+                  text: "📋 บริการ",
+                  size: "xs",
+                  color: "#999999",
+                },
+                {
+                  type: "text",
+                  text: serviceType || "ไม่ได้ระบุ",
+                  size: "sm",
+                  color: "#e6e6e6",
+                  wrap: true,
+                },
+              ],
+            },
+            {
+              type: "box",
+              layout: "horizontal",
+              spacing: "md",
+              contents: [
+                {
+                  type: "box",
+                  layout: "vertical",
+                  flex: 1,
+                  contents: [
+                    { type: "text", text: "📅 วันที่เดินทาง", size: "xs", color: "#999999" },
+                    { type: "text", text: date || "-", size: "sm", color: "#ffffff", weight: "bold" },
+                  ],
+                },
+                {
+                  type: "box",
+                  layout: "vertical",
+                  flex: 1,
+                  contents: [
+                    { type: "text", text: "⏰ เวลานัดหมาย", size: "xs", color: "#999999" },
+                    { type: "text", text: time || "-", size: "sm", color: "#d4af37", weight: "bold" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "box",
+              layout: "horizontal",
+              spacing: "md",
+              contents: [
+                {
+                  type: "box",
+                  layout: "vertical",
+                  flex: 1,
+                  contents: [
+                    { type: "text", text: "👥 ผู้โดยสาร", size: "xs", color: "#999999" },
+                    { type: "text", text: `${passengers || 1} ท่าน`, size: "sm", color: "#ffffff" },
+                  ],
+                },
+                {
+                  type: "box",
+                  layout: "vertical",
+                  flex: 1,
+                  contents: [
+                    { type: "text", text: "🧳 สัมภาระ", size: "xs", color: "#999999" },
+                    { type: "text", text: `${luggage || 0} ใบ`, size: "sm", color: "#ffffff" },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "separator",
+              color: "#2a2a2e",
+              margin: "md",
+            },
+            {
+              type: "box",
+              layout: "vertical",
+              spacing: "xs",
+              contents: [
+                { type: "text", text: "🟢 จุดรับ (Pick-up)", size: "xs", color: "#22c55e", weight: "bold" },
+                { type: "text", text: pickup || "-", size: "sm", color: "#ffffff", wrap: true },
+              ],
+            },
+            {
+              type: "box",
+              layout: "vertical",
+              spacing: "xs",
+              contents: [
+                { type: "text", text: "🔴 จุดส่ง (Drop-off)", size: "xs", color: "#ef4444", weight: "bold" },
+                { type: "text", text: destination || "-", size: "sm", color: "#ffffff", wrap: true },
+              ],
+            },
+            {
+              type: "separator",
+              color: "#2a2a2e",
+              margin: "md",
+            },
+            {
+              type: "box",
+              layout: "vertical",
+              spacing: "xs",
+              contents: [
+                { type: "text", text: "👤 ข้อมูลผู้ติดต่อ", size: "xs", color: "#d4af37", weight: "bold" },
+                {
+                  type: "text",
+                  text: `${name || "ลูกค้า"} | 📞 ${phone || "-"}`,
+                  size: "sm",
+                  color: "#ffffff",
+                  weight: "bold",
+                },
+              ],
+            },
+            ...(note
+              ? [
+                  {
+                    type: "box",
+                    layout: "vertical",
+                    spacing: "xs",
+                    contents: [
+                      { type: "text", text: "📝 หมายเหตุ/เที่ยวบิน", size: "xs", color: "#999999" },
+                      { type: "text", text: note, size: "xs", color: "#d1d5db", wrap: true },
+                    ],
+                  },
+                ]
+              : []),
+          ],
+        },
+        footer: {
+          type: "box",
+          layout: "vertical",
+          backgroundColor: "#0d0d0f",
+          spacing: "sm",
+          contents: [
+            ...(cleanPhone
+              ? [
+                  {
+                    type: "button",
+                    style: "primary",
+                    color: "#d4af37",
+                    action: {
+                      type: "uri",
+                      label: `📞 โทรหาลูกค้า (${phone})`,
+                      uri: `tel:${cleanPhone}`,
+                    },
+                  },
+                  {
+                    type: "button",
+                    style: "secondary",
+                    color: "#25D366",
+                    action: {
+                      type: "uri",
+                      label: "💬 ทัก WhatsApp ลูกค้า",
+                      uri: `https://wa.me/${waPhone}`,
+                    },
+                  },
+                ]
+              : []),
+          ],
+        },
+      },
+    };
+
+    // Send push message via LINE Messaging API
+    const lineRes = await fetch("https://api.line.me/v2/bot/message/push", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${channelAccessToken}`,
+      },
+      body: JSON.stringify({
+        to: targetUserId,
+        messages: [flexMessage],
+      }),
+    });
+
+    if (!lineRes.ok) {
+      const errText = await lineRes.text();
+      console.error("❌ LINE Push API Error:", errText);
+      return NextResponse.json(
+        {
+          success: true,
+          notificationSent: false,
+          error: "LINE Push API failed, but booking was received.",
+        },
+        { status: 200 }
+      );
+    }
+
+    console.log("✅ [LINE NOTIFICATION SENT SUCCESSFULLY]");
+    return NextResponse.json({
+      success: true,
+      notificationSent: true,
+      message: "Booking received and notification sent to admin via LINE!",
+    });
+  } catch (error) {
+    console.error("❌ Server Booking API Error:", error);
+    return NextResponse.json(
+      { success: false, error: "Internal Server Error" },
+      { status: 500 }
+    );
+  }
+}

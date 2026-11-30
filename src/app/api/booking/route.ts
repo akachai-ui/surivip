@@ -1,5 +1,33 @@
 import { NextResponse } from "next/server";
 
+async function getLineAccessToken(): Promise<string | null> {
+  if (process.env.LINE_CHANNEL_ACCESS_TOKEN) {
+    return process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  }
+  const channelId = process.env.LINE_CHANNEL_ID;
+  const channelSecret = process.env.LINE_CHANNEL_SECRET;
+  if (channelId && channelSecret) {
+    try {
+      const res = await fetch("https://api.line.me/v2/oauth/accessToken", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          grant_type: "client_credentials",
+          client_id: channelId,
+          client_secret: channelSecret,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.access_token || null;
+      }
+    } catch (e) {
+      console.error("Error generating LINE token:", e);
+    }
+  }
+  return null;
+}
+
 export async function POST(request: Request) {
   try {
     const data = await request.json();
@@ -31,7 +59,7 @@ export async function POST(request: Request) {
     if (note) console.log(`• Note:        ${note}`);
     console.log("══════════════════════════════════════════════════");
 
-    const channelAccessToken = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+    const channelAccessToken = await getLineAccessToken();
     const targetUserId = process.env.LINE_TARGET_USER_ID;
 
     // Format phone numbers for direct action links
@@ -46,12 +74,12 @@ export async function POST(request: Request) {
     // If LINE credentials are not configured yet, succeed gracefully with note
     if (!channelAccessToken || !targetUserId) {
       console.warn(
-        "⚠️ [LINE NOTIFICATION PENDING]: LINE_CHANNEL_ACCESS_TOKEN or LINE_TARGET_USER_ID is not configured in .env.local yet."
+        "⚠️ [LINE NOTIFICATION PENDING]: LINE_TARGET_USER_ID is not configured in .env.local yet."
       );
       return NextResponse.json({
         success: true,
         notificationSent: false,
-        message: "Booking received! Please configure LINE credentials in .env.local to receive notifications in LINE.",
+        message: "Booking received! Please configure LINE_TARGET_USER_ID in .env.local to receive notifications in LINE.",
       });
     }
 

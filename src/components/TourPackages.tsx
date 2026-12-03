@@ -7,11 +7,25 @@ import { useLanguage } from "@/context/LanguageContext";
 
 type Price = { labelTh: string; labelEn: string; value: string };
 
+type TourPackage = {
+  titleEn: string;
+  titleTh: string;
+  image: string;
+  alt: string;
+  durationTh: string;
+  durationEn: string;
+  placesTh: string[];
+  placesEn: string[];
+  includesTh: string[];
+  includesEn: string[];
+  prices: Price[] | null;
+};
+
 export default function TourPackages() {
   const { lang, t } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const packages = [
+  const packages: TourPackage[] = [
     {
       titleEn: "Ayutthaya Heritage Tour",
       titleTh: "ทัวร์อยุธยา เมืองมรดกโลก",

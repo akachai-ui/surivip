@@ -28,23 +28,37 @@ async function getLineAccessToken(): Promise<string | null> {
   return null;
 }
 
+function truncate(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 1) + "…";
+}
+
 export async function POST(request: Request) {
   try {
     const data = await request.json();
 
-    const {
-      serviceType,
-      vehicle,
-      pickup,
-      destination,
-      date,
-      time,
-      passengers,
-      luggage,
-      name,
-      phone,
-      note,
-    } = data;
+    const serviceType = String(data.serviceType ?? "").trim();
+    const vehicle = String(data.vehicle ?? "").trim();
+    const pickup = String(data.pickup ?? "").trim();
+    const destination = String(data.destination ?? "").trim();
+    const date = String(data.date ?? "").trim();
+    const time = String(data.time ?? "").trim();
+    const passengers = Number(data.passengers) || 1;
+    const luggage = Math.max(0, Number(data.luggage) || 0);
+    const name = String(data.name ?? "").trim();
+    const phone = String(data.phone ?? "").trim();
+    const note = String(data.note ?? "").trim();
+
+    if (!name || !phone) {
+      return NextResponse.json(
+        {
+          success: false,
+          notificationSent: false,
+          error: "Name and phone number are required.",
+        },
+        { status: 400 }
+      );
+    }
 
     // Log booking data to server console
     console.log("══════════════════════════════════════════════════");
@@ -63,30 +77,41 @@ export async function POST(request: Request) {
     const targetUserId = process.env.LINE_TARGET_USER_ID;
 
     // Format phone numbers for direct action links
-    const cleanPhone = (phone || "").replace(/[^0-9+]/g, "");
+    const cleanPhone = phone.replace(/[^0-9+]/g, "");
+    const phoneDigits = cleanPhone.replace(/\D/g, "");
     let waPhone = cleanPhone;
     if (waPhone.startsWith("0")) {
       waPhone = "66" + waPhone.slice(1);
     } else if (waPhone.startsWith("+")) {
       waPhone = waPhone.slice(1);
     }
+    waPhone = waPhone.replace(/\D/g, "");
 
-    // If LINE credentials are not configured yet, succeed gracefully with note
+    // Fail explicitly if LINE credentials are not configured on this environment
     if (!channelAccessToken || !targetUserId) {
-      console.warn(
-        "⚠️ [LINE NOTIFICATION PENDING]: LINE_TARGET_USER_ID is not configured in .env.local yet."
+      console.error(
+        "⚠️ [LINE NOTIFICATION FAILED]: Missing LINE_CHANNEL_ACCESS_TOKEN or LINE_TARGET_USER_ID in environment variables."
       );
-      return NextResponse.json({
-        success: true,
-        notificationSent: false,
-        message: "Booking received! Please configure LINE_TARGET_USER_ID in .env.local to receive notifications in LINE.",
-      });
+      return NextResponse.json(
+        {
+          success: false,
+          notificationSent: false,
+          error: "LINE notification service is not configured on the server.",
+        },
+        { status: 503 }
+      );
     }
 
-    // Build Luxury Gold & Black Flex Message
+    // Build Luxury Gold & Black Flex Message (respecting LINE API length limits)
+    const altText = truncate(
+      `🚗 มีการจองรถใหม่จากคุณ ${name} (${vehicle || "SURI VIP"})`,
+      400
+    );
+    const callButtonLabel = truncate(`📞 โทรหาลูกค้า (${phone})`, 40);
+
     const flexMessage = {
       type: "flex",
-      altText: `🚗 มีการจองรถใหม่จากคุณ ${name || "ลูกค้า"} (${vehicle})`,
+      altText,
       contents: {
         type: "bubble",
         size: "mega",
@@ -275,38 +300,42 @@ export async function POST(request: Request) {
               : []),
           ],
         },
-        footer: {
-          type: "box",
-          layout: "vertical",
-          backgroundColor: "#0d0d0f",
-          spacing: "sm",
-          contents: [
-            ...(cleanPhone
-              ? [
+        ...(phoneDigits
+          ? {
+              footer: {
+                type: "box",
+                layout: "vertical",
+                backgroundColor: "#0d0d0f",
+                spacing: "sm",
+                contents: [
                   {
                     type: "button",
                     style: "primary",
                     color: "#d4af37",
                     action: {
                       type: "uri",
-                      label: `📞 โทรหาลูกค้า (${phone})`,
+                      label: callButtonLabel,
                       uri: `tel:${cleanPhone}`,
                     },
                   },
-                  {
-                    type: "button",
-                    style: "primary",
-                    color: "#25D366",
-                    action: {
-                      type: "uri",
-                      label: "💬 ทัก WhatsApp ลูกค้า",
-                      uri: `https://wa.me/${waPhone}`,
-                    },
-                  },
-                ]
-              : []),
-          ],
-        },
+                  ...(waPhone
+                    ? [
+                        {
+                          type: "button",
+                          style: "primary",
+                          color: "#25D366",
+                          action: {
+                            type: "uri",
+                            label: "💬 ทัก WhatsApp ลูกค้า",
+                            uri: `https://wa.me/${waPhone}`,
+                          },
+                        },
+                      ]
+                    : []),
+                ],
+              },
+            }
+          : {}),
       },
     };
 
@@ -328,11 +357,11 @@ export async function POST(request: Request) {
       console.error("❌ LINE Push API Error:", errText);
       return NextResponse.json(
         {
-          success: true,
+          success: false,
           notificationSent: false,
-          error: "LINE Push API failed, but booking was received.",
+          error: "LINE Push API failed.",
         },
-        { status: 200 }
+        { status: 502 }
       );
     }
 

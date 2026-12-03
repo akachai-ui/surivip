@@ -5,6 +5,20 @@ import Reveal from "@/components/Reveal";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface BookingData {
+  serviceId: string;
+  vehicleId: string;
+  pickup: string;
+  destination: string;
+  date: string;
+  time: string;
+  passengers: number;
+  luggage: number;
+  name: string;
+  phone: string;
+  note: string;
+}
+
+interface SubmittedBookingSummary {
   serviceType: string;
   vehicle: string;
   pickup: string;
@@ -18,48 +32,73 @@ interface BookingData {
   note: string;
 }
 
+const SERVICE_OPTIONS = [
+  { id: "airport", th: "รับ-ส่งสนามบิน (Airport Transfer)", en: "Airport Transfer" },
+  { id: "charter", th: "เหมารถรายวัน / เดินทางต่างจังหวัด (Private Charter)", en: "Private Charter (Daily / Cross-Province)" },
+  { id: "ayutthaya", th: "ทัวร์อยุธยา เมืองมรดกโลก (Ayutthaya Tour)", en: "Ayutthaya Heritage Tour" },
+  { id: "samut-songkhram", th: "ทัวร์สมุทรสงคราม ตลาดร่มหุบ (Samut Songkhram)", en: "Samut Songkhram Cultural Tour" },
+  { id: "family-fun", th: "ทัวร์ Safari World & สวนน้ำ (Family Fun)", en: "Bangkok Family Fun Tour" },
+  { id: "dinner-cruise", th: "ทัวร์ Safari World & ดินเนอร์ครูซ (Dinner Cruise)", en: "Bangkok Must-Do & Dinner Cruise" },
+  { id: "custom", th: "เส้นทางอื่นๆ กำหนดเอง (Custom Route)", en: "Custom Route / Tailored Journey" },
+] as const;
+
+const VEHICLE_OPTIONS = [
+  { id: "sedan", th: "รถเก๋งซีดาน VIP / Camry (1-3 ท่าน)", en: "Executive Sedan / Camry (1-3 Guests)" },
+  { id: "suv", th: "Luxury SUV 7 ที่นั่ง (1-5 ท่าน)", en: "Luxury SUV (1-5 Guests)" },
+  { id: "vip-van", th: "VIP Van 10 ที่นั่ง (6-9 ท่าน)", en: "VIP Van (6-9 Guests)" },
+] as const;
+
+const INITIAL_FORM_DATA: BookingData = {
+  serviceId: SERVICE_OPTIONS[0].id,
+  vehicleId: VEHICLE_OPTIONS[0].id,
+  pickup: "",
+  destination: "",
+  date: "",
+  time: "",
+  passengers: 2,
+  luggage: 2,
+  name: "",
+  phone: "",
+  note: "",
+};
+
 export default function BookingForm() {
   const { lang, t } = useLanguage();
 
-  const serviceOptions = [
-    { th: "รับ-ส่งสนามบิน (Airport Transfer)", en: "Airport Transfer" },
-    { th: "เหมารถรายวัน / เดินทางต่างจังหวัด (Private Charter)", en: "Private Charter (Daily / Cross-Province)" },
-    { th: "ทัวร์อยุธยา เมืองมรดกโลก (Ayutthaya Tour)", en: "Ayutthaya Heritage Tour" },
-    { th: "ทัวร์สมุทรสงคราม ตลาดร่มหุบ (Samut Songkhram)", en: "Samut Songkhram Cultural Tour" },
-    { th: "ทัวร์ Safari World & สวนน้ำ (Family Fun)", en: "Bangkok Family Fun Tour" },
-    { th: "ทัวร์ Safari World & ดินเนอร์ครูซ (Dinner Cruise)", en: "Bangkok Must-Do & Dinner Cruise" },
-    { th: "เส้นทางอื่นๆ กำหนดเอง (Custom Route)", en: "Custom Route / Tailored Journey" },
-  ];
-
-  const vehicleOptions = [
-    { th: "รถเก๋งซีดาน VIP / Camry (1-3 ท่าน)", en: "Executive Sedan / Camry (1-3 Guests)" },
-    { th: "Luxury SUV 7 ที่นั่ง (1-5 ท่าน)", en: "Luxury SUV (1-5 Guests)" },
-    { th: "VIP Van 10 ที่นั่ง (6-9 ท่าน)", en: "VIP Van (6-9 Guests)" },
-  ];
-
-  const [formData, setFormData] = useState<BookingData>({
-    serviceType: serviceOptions[0].en,
-    vehicle: vehicleOptions[0].en,
-    pickup: "",
-    destination: "",
-    date: "",
-    time: "",
-    passengers: 2,
-    luggage: 2,
-    name: "",
-    phone: "",
-    note: "",
-  });
-
+  const [formData, setFormData] = useState<BookingData>(INITIAL_FORM_DATA);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastType, setToastType] = useState<"info" | "error">("info");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [submittedData, setSubmittedData] = useState<BookingData | null>(null);
+  const [submittedData, setSubmittedData] = useState<SubmittedBookingSummary | null>(null);
 
-  const showToast = (msg: string) => {
+  const selectedService =
+    SERVICE_OPTIONS.find((opt) => opt.id === formData.serviceId) ?? SERVICE_OPTIONS[0];
+  const selectedVehicle =
+    VEHICLE_OPTIONS.find((veh) => veh.id === formData.vehicleId) ?? VEHICLE_OPTIONS[0];
+
+  const resolvedServiceLabel = lang === "th" ? selectedService.th : selectedService.en;
+  const resolvedVehicleLabel = lang === "th" ? selectedVehicle.th : selectedVehicle.en;
+
+  const showToast = (msg: string, type: "info" | "error" = "info") => {
+    setToastType(type);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    setTimeout(() => setToastMessage(null), 4000);
   };
+
+  const buildPayload = (): SubmittedBookingSummary => ({
+    serviceType: resolvedServiceLabel,
+    vehicle: resolvedVehicleLabel,
+    pickup: formData.pickup.trim(),
+    destination: formData.destination.trim(),
+    date: formData.date,
+    time: formData.time,
+    passengers: formData.passengers,
+    luggage: formData.luggage,
+    name: formData.name.trim(),
+    phone: formData.phone.trim(),
+    note: formData.note.trim(),
+  });
 
   const handleSubmitBooking = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -68,65 +107,46 @@ export default function BookingForm() {
       showToast(
         lang === "th"
           ? "กรุณากรอกชื่อและเบอร์โทรศัพท์สำหรับติดต่อกลับครับ"
-          : "Please enter your name and contact phone number."
+          : "Please enter your name and contact phone number.",
+        "error"
       );
       return;
     }
 
+    const payload = buildPayload();
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
-      const result = await res.json();
-      if (result.success) {
-        setSubmittedData({ ...formData });
+      const result = await res.json().catch(() => ({ success: false, notificationSent: false }));
+      if (res.ok && result.success && result.notificationSent !== false) {
+        setSubmittedData(payload);
         setIsSuccessModalOpen(true);
         if (navigator.clipboard) {
-          navigator.clipboard.writeText(generateMessageText());
+          navigator.clipboard.writeText(generateMessageText()).catch(() => {});
         }
-        // Reset form inputs after successful submission
-        setFormData({
-          serviceType: serviceOptions[0].en,
-          vehicle: vehicleOptions[0].en,
-          pickup: "",
-          destination: "",
-          date: "",
-          time: "",
-          passengers: 2,
-          luggage: 2,
-          name: "",
-          phone: "",
-          note: "",
-        });
+        // Reset form inputs after confirmed submission
+        setFormData(INITIAL_FORM_DATA);
       } else {
         showToast(
           lang === "th"
-            ? "ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง หรือติดต่อทาง WhatsApp/LINE"
-            : "Could not submit booking. Please try again or contact via WhatsApp/LINE."
+            ? "ระบบแจ้งเตือนขัดข้องชั่วคราว กรุณาลองใหม่ หรือกดปุ่มทัก WhatsApp / LINE ด้านล่างได้เลยครับ"
+            : "Notification failed temporarily. Please try again or tap WhatsApp / LINE below.",
+          "error"
         );
       }
     } catch (err) {
       console.error("Booking submit error:", err);
-      // Fallback
-      setSubmittedData({ ...formData });
-      setIsSuccessModalOpen(true);
-      setFormData({
-        serviceType: serviceOptions[0].en,
-        vehicle: vehicleOptions[0].en,
-        pickup: "",
-        destination: "",
-        date: "",
-        time: "",
-        passengers: 2,
-        luggage: 2,
-        name: "",
-        phone: "",
-        note: "",
-      });
+      showToast(
+        lang === "th"
+          ? "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณากดปุ่มทัก WhatsApp / LINE ด้านล่างแทนครับ"
+          : "Could not reach server. Please tap WhatsApp / LINE below to send your details.",
+        "error"
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -137,8 +157,8 @@ export default function BookingForm() {
       return (
         `สวัสดีครับ สนใจจองรถ SURI VIP\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
-        `• บริการ: ${formData.serviceType}\n` +
-        `• รถ: ${formData.vehicle}\n` +
+        `• บริการ: ${resolvedServiceLabel}\n` +
+        `• รถ: ${resolvedVehicleLabel}\n` +
         `• จุดรับ: ${formData.pickup || "ยังไม่ระบุ"}\n` +
         `• จุดส่ง: ${formData.destination || "ยังไม่ระบุ"}\n` +
         `• วันที่: ${formData.date || "ยังไม่ระบุ"}\n` +
@@ -154,8 +174,8 @@ export default function BookingForm() {
       return (
         `Hello SURI VIP, I would like to book a private VIP transfer:\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
-        `• Service: ${formData.serviceType}\n` +
-        `• Vehicle: ${formData.vehicle}\n` +
+        `• Service: ${resolvedServiceLabel}\n` +
+        `• Vehicle: ${resolvedVehicleLabel}\n` +
         `• Pick-up: ${formData.pickup || "Not specified"}\n` +
         `• Drop-off: ${formData.destination || "Not specified"}\n` +
         `• Date: ${formData.date || "Not specified"}\n` +
@@ -176,7 +196,7 @@ export default function BookingForm() {
 
     // Copy to clipboard as reliable backup
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(text).catch(() => {});
     }
 
     showToast(
@@ -188,7 +208,7 @@ export default function BookingForm() {
     // Open LINE official share scheme with pre-filled text
     const lineSendUrl = `https://line.me/R/msg/text/?${encoded}`;
     setTimeout(() => {
-      window.open(lineSendUrl, "_blank");
+      window.open(lineSendUrl, "_blank", "noopener,noreferrer");
     }, 300);
   };
 
@@ -198,7 +218,7 @@ export default function BookingForm() {
 
     // Copy to clipboard as reliable backup
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(text).catch(() => {});
     }
 
     showToast(
@@ -209,7 +229,7 @@ export default function BookingForm() {
 
     const waUrl = `https://wa.me/66649696962?text=${encoded}`;
     setTimeout(() => {
-      window.open(waUrl, "_blank");
+      window.open(waUrl, "_blank", "noopener,noreferrer");
     }, 300);
   };
 
@@ -257,14 +277,14 @@ export default function BookingForm() {
                   1. {t("เลือกประเภทบริการ", "Service Type")}
                 </label>
                 <select
-                  value={formData.serviceType}
-                  onChange={(e) => setFormData({ ...formData, serviceType: e.target.value })}
+                  value={formData.serviceId}
+                  onChange={(e) => setFormData({ ...formData, serviceId: e.target.value })}
                   className="w-full min-w-0 rounded-xl border border-gold/30 bg-black/60 px-4 py-3 text-sm text-foreground focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
                 >
-                  {serviceOptions.map((opt) => {
+                  {SERVICE_OPTIONS.map((opt) => {
                     const label = lang === "th" ? opt.th : opt.en;
                     return (
-                      <option key={opt.en} value={label} className="bg-neutral-900 text-foreground">
+                      <option key={opt.id} value={opt.id} className="bg-neutral-900 text-foreground">
                         {label}
                       </option>
                     );
@@ -278,14 +298,14 @@ export default function BookingForm() {
                   2. {t("เลือกรถที่ต้องการ", "Vehicle Selection")}
                 </label>
                 <div className="grid gap-2.5 sm:grid-cols-3">
-                  {vehicleOptions.map((veh) => {
+                  {VEHICLE_OPTIONS.map((veh) => {
                     const label = lang === "th" ? veh.th : veh.en;
-                    const isSelected = formData.vehicle === label;
+                    const isSelected = formData.vehicleId === veh.id;
                     return (
                       <button
-                        key={veh.en}
+                        key={veh.id}
                         type="button"
-                        onClick={() => setFormData({ ...formData, vehicle: label })}
+                        onClick={() => setFormData({ ...formData, vehicleId: veh.id })}
                         className={`flex items-center justify-between rounded-xl border p-3.5 text-left text-xs transition duration-200 ${
                           isSelected
                             ? "border-gold bg-gold/15 text-gold-light font-semibold shadow-sm"
@@ -603,8 +623,16 @@ export default function BookingForm() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-gold/60 bg-black/95 px-5 py-2.5 text-xs font-semibold text-gold-light shadow-2xl backdrop-blur">
-          ✓ {toastMessage}
+        <div
+          role={toastType === "error" ? "alert" : "status"}
+          className={`fixed bottom-24 left-1/2 z-50 w-max max-w-[92vw] -translate-x-1/2 rounded-2xl border bg-black/95 px-5 py-3 text-center text-xs font-semibold shadow-2xl backdrop-blur ${
+            toastType === "error"
+              ? "border-red-500/70 text-red-200"
+              : "border-gold/60 text-gold-light"
+          }`}
+        >
+          {toastType === "error" ? "⚠ " : "✓ "}
+          {toastMessage}
         </div>
       )}
     </section>

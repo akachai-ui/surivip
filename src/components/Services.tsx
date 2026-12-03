@@ -92,7 +92,7 @@ export default function Services() {
                       src={s.image}
                       alt={s.alt}
                       fill
-                      sizes="100vw"
+                      sizes="(max-width: 768px) calc(100vw - 40px), 33vw"
                       className="object-cover"
                     />
                     <div

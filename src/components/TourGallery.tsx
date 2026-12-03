@@ -183,7 +183,8 @@ export default function TourGallery() {
                       src={item.image}
                       alt={title}
                       fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                      quality={65}
+                      sizes="(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 46vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
@@ -218,14 +219,14 @@ export default function TourGallery() {
                     <h3 className="font-display text-sm sm:text-base font-semibold leading-tight text-foreground/95 group-hover:text-gold-light transition-colors line-clamp-1">
                       {title}
                     </h3>
-                    <p className="mt-1 text-[11px] text-foreground/50 line-clamp-2 leading-relaxed">
+                    <p className="mt-1 text-[11px] text-foreground/65 line-clamp-2 leading-relaxed">
                       {subtitle}
                     </p>
                     <div className="mt-3 flex items-center justify-between text-[11px] text-gold pt-2 border-t border-gold/15">
                       <span className="font-medium group-hover:underline">
                         {t("ดูภาพขยาย", "Enlarge")} ↗
                       </span>
-                      <span className="text-[10px] text-foreground/40">SURI VIP</span>
+                      <span className="text-[10px] text-foreground/65">SURI VIP</span>
                     </div>
                   </div>
                 </article>

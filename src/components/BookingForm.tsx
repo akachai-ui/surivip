@@ -273,10 +273,15 @@ export default function BookingForm() {
             <div className="grid gap-5 sm:grid-cols-2 sm:gap-6 min-w-0">
               {/* Service Type */}
               <div className="sm:col-span-2 min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-service"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   1. {t("เลือกประเภทบริการ", "Service Type")}
                 </label>
                 <select
+                  id="booking-service"
+                  name="serviceType"
                   value={formData.serviceId}
                   onChange={(e) => setFormData({ ...formData, serviceId: e.target.value })}
                   className="w-full min-w-0 rounded-xl border border-gold/30 bg-black/60 px-4 py-3 text-sm text-foreground focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
@@ -294,10 +299,17 @@ export default function BookingForm() {
 
               {/* Vehicle Selection */}
               <div className="sm:col-span-2 min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <span
+                  id="booking-vehicle-label"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   2. {t("เลือกรถที่ต้องการ", "Vehicle Selection")}
-                </label>
-                <div className="grid gap-2.5 sm:grid-cols-3">
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="booking-vehicle-label"
+                  className="grid gap-2.5 sm:grid-cols-3"
+                >
                   {VEHICLE_OPTIONS.map((veh) => {
                     const label = lang === "th" ? veh.th : veh.en;
                     const isSelected = formData.vehicleId === veh.id;
@@ -305,6 +317,7 @@ export default function BookingForm() {
                       <button
                         key={veh.id}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => setFormData({ ...formData, vehicleId: veh.id })}
                         className={`flex items-center justify-between rounded-xl border p-3.5 text-left text-xs transition duration-200 ${
                           isSelected
@@ -313,7 +326,7 @@ export default function BookingForm() {
                         }`}
                       >
                         <span>{label}</span>
-                        {isSelected && <span className="text-gold">✓</span>}
+                        {isSelected && <span className="text-gold" aria-hidden="true">✓</span>}
                       </button>
                     );
                   })}
@@ -322,10 +335,15 @@ export default function BookingForm() {
 
               {/* Pickup Location */}
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-pickup"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   3. {t("จุดรับ", "Pick-up Location")}
                 </label>
                 <input
+                  id="booking-pickup"
+                  name="pickup"
                   type="text"
                   placeholder={t("เช่น สนามบินสุวรรณภูมิ / โรงแรม...", "e.g. Suvarnabhumi Airport / Hotel name...")}
                   value={formData.pickup}
@@ -336,10 +354,15 @@ export default function BookingForm() {
 
               {/* Destination */}
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-destination"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   4. {t("จุดหมายปลายทาง", "Destination")}
                 </label>
                 <input
+                  id="booking-destination"
+                  name="destination"
                   type="text"
                   placeholder={t("เช่น พัทยา / หัวหิน / โรงแรม...", "e.g. Pattaya / Hua Hin / Hotel name...")}
                   value={formData.destination}
@@ -350,11 +373,16 @@ export default function BookingForm() {
 
               {/* 5. Date (iOS Safari Overflow Protected) */}
               <div className="min-w-0 w-full">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-date"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   5. {t("วันที่เดินทาง", "Date")}
                 </label>
                 <div className="relative w-full min-w-0 overflow-hidden rounded-xl border border-gold/30 bg-black/60 transition-colors focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
                   <input
+                    id="booking-date"
+                    name="date"
                     type="date"
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
@@ -365,11 +393,16 @@ export default function BookingForm() {
 
               {/* 6. Time (iOS Safari Overflow Protected) */}
               <div className="min-w-0 w-full">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-time"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   6. {t("เวลาที่ต้องการให้รับ", "Pick-up Time")}
                 </label>
                 <div className="relative w-full min-w-0 overflow-hidden rounded-xl border border-gold/30 bg-black/60 transition-colors focus-within:border-gold focus-within:ring-1 focus-within:ring-gold">
                   <input
+                    id="booking-time"
+                    name="time"
                     type="time"
                     value={formData.time}
                     onChange={(e) => setFormData({ ...formData, time: e.target.value })}
@@ -380,12 +413,20 @@ export default function BookingForm() {
 
               {/* Passengers & Luggage */}
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <span
+                  id="booking-passengers-label"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   7. {t("จำนวนผู้โดยสาร", "Passengers")}
-                </label>
-                <div className="flex items-center rounded-xl border border-gold/30 bg-black/60 p-1 min-w-0">
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="booking-passengers-label"
+                  className="flex items-center rounded-xl border border-gold/30 bg-black/60 p-1 min-w-0"
+                >
                   <button
                     type="button"
+                    aria-label={t("ลดจำนวนผู้โดยสาร", "Decrease passengers")}
                     onClick={() =>
                       setFormData({
                         ...formData,
@@ -401,6 +442,7 @@ export default function BookingForm() {
                   </span>
                   <button
                     type="button"
+                    aria-label={t("เพิ่มจำนวนผู้โดยสาร", "Increase passengers")}
                     onClick={() =>
                       setFormData({
                         ...formData,
@@ -415,12 +457,20 @@ export default function BookingForm() {
               </div>
 
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <span
+                  id="booking-luggage-label"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   8. {t("จำนวนสัมภาระ/กระเป๋า", "Luggage")}
-                </label>
-                <div className="flex items-center rounded-xl border border-gold/30 bg-black/60 p-1 min-w-0">
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="booking-luggage-label"
+                  className="flex items-center rounded-xl border border-gold/30 bg-black/60 p-1 min-w-0"
+                >
                   <button
                     type="button"
+                    aria-label={t("ลดจำนวนสัมภาระ", "Decrease luggage")}
                     onClick={() =>
                       setFormData({
                         ...formData,
@@ -436,6 +486,7 @@ export default function BookingForm() {
                   </span>
                   <button
                     type="button"
+                    aria-label={t("เพิ่มจำนวนสัมภาระ", "Increase luggage")}
                     onClick={() =>
                       setFormData({
                         ...formData,
@@ -451,11 +502,17 @@ export default function BookingForm() {
 
               {/* Name */}
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   9. {t("ชื่อผู้ติดต่อ", "Contact Name")}
                 </label>
                 <input
+                  id="booking-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   placeholder={t("เช่น คุณสมชาย", "e.g. John Smith")}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -465,11 +522,17 @@ export default function BookingForm() {
 
               {/* Phone */}
               <div className="min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-phone"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   10. {t("เบอร์โทรศัพท์ / WhatsApp", "Phone / WhatsApp")}
                 </label>
                 <input
+                  id="booking-phone"
+                  name="phone"
                   type="tel"
+                  autoComplete="tel"
                   placeholder={t("เช่น 081-234-5678", "+66 ... / your country code")}
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -479,10 +542,15 @@ export default function BookingForm() {
 
               {/* Note */}
               <div className="sm:col-span-2 min-w-0">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2">
+                <label
+                  htmlFor="booking-note"
+                  className="block text-xs font-semibold uppercase tracking-wider text-gold-light mb-2"
+                >
                   11. {t("หมายเหตุเพิ่มเติม / เที่ยวบิน", "Flight No. / Special Requests")}
                 </label>
                 <textarea
+                  id="booking-note"
+                  name="note"
                   rows={2}
                   placeholder={t("เช่น เที่ยวบิน TG640 ถึงเวลา 13:30 น. ต้องการเก้าอี้เด็ก ฯลฯ", "e.g. Flight TG640 arrives 13:30, child car seat requested...")}
                   value={formData.note}

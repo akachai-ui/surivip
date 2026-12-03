@@ -101,6 +101,7 @@ export default function Fleet() {
                       src={v.image}
                       alt={v.alt}
                       fill
+                      quality={65}
                       sizes="30vw"
                       className="object-cover"
                     />
@@ -185,6 +186,7 @@ export default function Fleet() {
                         src={v.image}
                         alt={v.alt}
                         fill
+                        quality={65}
                         sizes="(min-width: 768px) 33vw, 100vw"
                         className="object-cover transition duration-700 md:group-hover:scale-105"
                       />

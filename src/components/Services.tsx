@@ -92,6 +92,7 @@ export default function Services() {
                       src={s.image}
                       alt={s.alt}
                       fill
+                      quality={65}
                       sizes="(max-width: 768px) calc(100vw - 40px), 33vw"
                       className="object-cover"
                     />
@@ -159,6 +160,7 @@ export default function Services() {
                         src={s.image}
                         alt={s.alt}
                         fill
+                        quality={65}
                         sizes="33vw"
                         className="object-cover transition duration-700 group-hover:scale-110"
                       />

@@ -114,9 +114,9 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-14 border-t border-gold/15 pt-8 text-center text-xs text-foreground/45 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="mt-14 border-t border-gold/15 pt-8 text-center text-xs text-foreground/75 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>© {currentYear} SURI VIP (Suriya Habantaen). {t("สงวนลิขสิทธิ์ทุกประการ", "All rights reserved.")}</p>
-          <p className="text-[11px] text-gold/60">
+          <p className="text-[11px] text-gold-light/85">
             {t("บริการรถ VIP และทัวร์ส่วนตัวอันดับ 1 ในไทย", "Premium VIP Transfer & Private Tour Service Thailand")}
           </p>
         </div>

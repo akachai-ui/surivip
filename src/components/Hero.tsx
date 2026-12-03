@@ -20,7 +20,9 @@ export default function Hero() {
           src="/images/hero-car.jpg"
           alt=""
           fill
-          priority
+          preload
+          fetchPriority="high"
+          quality={65}
           sizes="100vw"
           className="kenburns object-cover object-[62%_top] opacity-50 sm:object-top"
         />

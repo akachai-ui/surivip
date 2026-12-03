@@ -154,6 +154,7 @@ export default function TourPackages() {
                         src={p.image}
                         alt={p.alt}
                         fill
+                        quality={65}
                         sizes="90px"
                         className="object-cover"
                       />
@@ -283,6 +284,7 @@ export default function TourPackages() {
                       src={p.image}
                       alt={p.alt}
                       fill
+                      quality={65}
                       sizes="50vw"
                       className="object-cover transition duration-700 group-hover:scale-105"
                     />

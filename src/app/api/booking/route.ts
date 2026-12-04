@@ -74,7 +74,14 @@ export async function POST(request: Request) {
     console.log("══════════════════════════════════════════════════");
 
     const channelAccessToken = await getLineAccessToken();
-    const targetUserId = process.env.LINE_TARGET_USER_ID;
+    const targetIds = Array.from(
+      new Set(
+        (process.env.LINE_TARGET_USER_ID || "")
+          .split(",")
+          .map((id) => id.trim())
+          .filter(Boolean)
+      )
+    );
 
     // Format phone numbers for direct action links
     const cleanPhone = phone.replace(/[^0-9+]/g, "");
@@ -88,7 +95,7 @@ export async function POST(request: Request) {
     waPhone = waPhone.replace(/\D/g, "");
 
     // Fail explicitly if LINE credentials are not configured on this environment
-    if (!channelAccessToken || !targetUserId) {
+    if (!channelAccessToken || targetIds.length === 0) {
       console.error(
         "⚠️ [LINE NOTIFICATION FAILED]: Missing LINE_CHANNEL_ACCESS_TOKEN or LINE_TARGET_USER_ID in environment variables."
       );
@@ -339,36 +346,52 @@ export async function POST(request: Request) {
       },
     };
 
-    // Send push message via LINE Messaging API
-    const lineRes = await fetch("https://api.line.me/v2/bot/message/push", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${channelAccessToken}`,
-      },
-      body: JSON.stringify({
-        to: targetUserId,
-        messages: [flexMessage],
-      }),
-    });
+    // Send push message to all configured LINE User IDs / Group IDs in parallel
+    const sendResults = await Promise.all(
+      targetIds.map(async (to) => {
+        try {
+          const lineRes = await fetch("https://api.line.me/v2/bot/message/push", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${channelAccessToken}`,
+            },
+            body: JSON.stringify({
+              to,
+              messages: [flexMessage],
+            }),
+          });
+          if (!lineRes.ok) {
+            const errText = await lineRes.text();
+            console.error(`❌ LINE Push API Error (to=${to}):`, errText);
+            return { to, ok: false };
+          }
+          return { to, ok: true };
+        } catch (err) {
+          console.error(`❌ LINE Push Network Error (to=${to}):`, err);
+          return { to, ok: false };
+        }
+      })
+    );
 
-    if (!lineRes.ok) {
-      const errText = await lineRes.text();
-      console.error("❌ LINE Push API Error:", errText);
+    const sentCount = sendResults.filter((r) => r.ok).length;
+    if (sentCount === 0) {
       return NextResponse.json(
         {
           success: false,
           notificationSent: false,
-          error: "LINE Push API failed.",
+          error: "LINE Push API failed for all recipients.",
         },
         { status: 502 }
       );
     }
 
-    console.log("✅ [LINE NOTIFICATION SENT SUCCESSFULLY]");
+    console.log(`✅ [LINE NOTIFICATION SENT SUCCESSFULLY] (${sentCount}/${targetIds.length} recipients)`);
     return NextResponse.json({
       success: true,
       notificationSent: true,
+      recipientsSent: sentCount,
+      recipientsTotal: targetIds.length,
       message: "Booking received and notification sent to admin via LINE!",
     });
   } catch (error) {
